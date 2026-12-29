@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,13 +7,17 @@ using UnityEngine.SceneManagement;
 
 public class GestorJogo : MonoBehaviour
 {
-    public GameObject cliente;
+    [Header("Fila")]
+    public Transform[] clientes;              // o primeiro é quem está ao balcão
+    public float espacoNaFila = 1.1f;
+    public float distanciaSaida = 6f;
+    public Vector3 direcaoSaida = Vector3.left; // direita do jogador
     public TMP_Text balao;
     public TMP_Text textoPontos;
     public TMP_Text textoFeedback;
     public TMP_Text textoTempo;
     public float paciencia = 30f;      // segundos que o cliente espera
-    public float velocidadeSaida = 2f;
+    public float velocidadeSaida = 4f;
     public int penalizacaoDemora = 5;  // pontos perdidos se o cliente desistir
 
     Caixa[] caixas;
@@ -39,12 +44,15 @@ public class GestorJogo : MonoBehaviour
     };
     float tempoRestante;
     Vector3 posicaoBalcao;
+    List<Transform> fila;
 
     void Start()
     {
         caixas = FindObjectsByType<Caixa>(FindObjectsSortMode.None);
         textoFeedback.text = "";
-        posicaoBalcao = cliente.transform.position;
+        fila = new List<Transform>(clientes);
+        posicaoBalcao = fila[0].position;
+        for (int i = 0; i < fila.Count; i++) fila[i].position = LugarNaFila(i);
         AtualizarPontos();
         tempoRonda = duracaoRonda;
         painelResultados.SetActive(false);
@@ -76,7 +84,7 @@ public class GestorJogo : MonoBehaviour
         textoTempo.text = $"{Mathf.CeilToInt(Mathf.Max(0f, tempoRestante))}s";
         textoTempo.color = tempoRestante <= 10f ? Color.red : Color.white;
 
-        if (tempoRestante <= 0f) StartCoroutine(ClienteDesiste());
+        if (tempoRestante <= 0f) ClienteDesiste();
     }
 
     // Devolve true se a entrega foi aceite
@@ -98,7 +106,7 @@ public class GestorJogo : MonoBehaviour
         AtualizarPontos();
         StartCoroutine(Feedback("Certo! +10"));
         caixa.Repor();
-        StartCoroutine(TrocarCliente());
+        StartCoroutine(AvancarFila("Obrigado!"));
         return true;
     }
 
@@ -125,44 +133,57 @@ public class GestorJogo : MonoBehaviour
         painelResultados.SetActive(true);
     }
 
+    Vector3 LugarNaFila(int i) => posicaoBalcao + Vector3.back * espacoNaFila * i;
+
+    // O cliente ao balcão faz o pedido
     void NovoCliente()
     {
         pedida = caixas[Random.Range(0, caixas.Length)];
-        cliente.transform.position = posicaoBalcao;
-        cliente.SetActive(true);
         tempoRestante = paciencia;
         balao.text = $"Encomenda:\n{pedida.Codigo}";
     }
 
-    IEnumerator TrocarCliente()
+    void ClienteDesiste()
     {
-        pedida = null;
-        cliente.SetActive(false);
-        yield return new WaitForSeconds(2f);
-        NovoCliente();
-    }
-
-    IEnumerator ClienteDesiste()
-    {
-        pedida = null; // deixa de aceitar caixas
-        textoTempo.text = "";
-        balao.text = reclamacoes[Random.Range(0, reclamacoes.Length)];
         desistencias++;
         pontos -= penalizacaoDemora;
         AtualizarPontos();
         StartCoroutine(Feedback($"Demoraste demasiado! -{penalizacaoDemora}"));
-        yield return new WaitForSeconds(2f);
+        StartCoroutine(AvancarFila(reclamacoes[Random.Range(0, reclamacoes.Length)]));
+    }
 
-        // Afasta-se do balcão
-        Vector3 destino = posicaoBalcao + Vector3.back * 5f;
-        while (Vector3.Distance(cliente.transform.position, destino) > 0.05f)
+    IEnumerator AvancarFila(string despedida)
+    {
+        pedida = null; // deixa de aceitar caixas
+        textoTempo.text = "";
+        balao.text = despedida;
+        yield return new WaitForSeconds(1f);
+        balao.text = "";
+
+        Transform quemSai = fila[0];
+        fila.RemoveAt(0);
+        Vector3 saida = posicaoBalcao + direcaoSaida * distanciaSaida;
+
+        // Um sai pela direita e os outros avançam ao mesmo tempo
+        bool aMover = true;
+        while (aMover)
         {
-            cliente.transform.position = Vector3.MoveTowards(
-                cliente.transform.position, destino, velocidadeSaida * Time.deltaTime);
+            float passo = velocidadeSaida * Time.deltaTime;
+            quemSai.position = Vector3.MoveTowards(quemSai.position, saida, passo);
+            aMover = quemSai.position != saida;
+
+            for (int i = 0; i < fila.Count; i++)
+            {
+                fila[i].position = Vector3.MoveTowards(fila[i].position, LugarNaFila(i), passo);
+                if (fila[i].position != LugarNaFila(i)) aMover = true;
+            }
             yield return null;
         }
 
-        StartCoroutine(TrocarCliente());
+        // Quem saiu volta para o fim da fila
+        quemSai.position = LugarNaFila(fila.Count);
+        fila.Add(quemSai);
+        NovoCliente();
     }
 
     IEnumerator Feedback(string mensagem)
