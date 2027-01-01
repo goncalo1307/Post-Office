@@ -34,6 +34,7 @@ public class GestorJogo : MonoBehaviour
     public ControladorJogador jogador;
     public Interacao interacao;
 
+    const string ChaveRecorde = "Recorde";
     float tempoRonda;
     bool terminou;
     public bool Terminou => terminou;
@@ -126,12 +127,21 @@ public class GestorJogo : MonoBehaviour
         textoTempo.text = "";
         textoFeedback.text = "";
 
+        int recorde = PlayerPrefs.GetInt(ChaveRecorde, 0);
+        bool novoRecorde = pontos > recorde;
+        if (novoRecorde)
+        {
+            PlayerPrefs.SetInt(ChaveRecorde, pontos);
+            PlayerPrefs.Save();
+        }
+
         textoResultados.text =
             "Fim do turno!\n\n" +
             $"Entregas certas: {certas}\n" +
             $"Entregas erradas: {erradas}\n" +
             $"Clientes que desistiram: {desistencias}\n\n" +
-            $"Pontuação final: {pontos}\n\n" +
+            $"Pontuação final: {pontos}\n" +
+            (novoRecorde ? "Novo recorde!\n\n" : $"Recorde: {recorde}\n\n") +
             "[R] Jogar outra vez";
         painelResultados.SetActive(true);
     }
