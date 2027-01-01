@@ -2745,7 +2745,6 @@ GameObject:
   - component: {fileID: 1063263219}
   - component: {fileID: 1063263218}
   - component: {fileID: 1063263217}
-  - component: {fileID: 1063263216}
   m_Layer: 0
   m_Name: Linel_Porta
   m_TagString: Untagged
@@ -2768,18 +2767,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1839218629}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1063263216
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1063263214}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 40e5f2463e36af846bd0ca7c58f4a040, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Balcao
 --- !u!65 &1063263217
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3987,7 +3974,6 @@ GameObject:
   - component: {fileID: 1847728652}
   - component: {fileID: 1847728651}
   - component: {fileID: 1847728650}
-  - component: {fileID: 1847728649}
   m_Layer: 0
   m_Name: Linel_Storage
   m_TagString: Untagged
@@ -4010,18 +3996,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1839218629}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1847728649
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1847728647}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 40e5f2463e36af846bd0ca7c58f4a040, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Balcao
 --- !u!65 &1847728650
 BoxCollider:
   m_ObjectHideFlags: 0
