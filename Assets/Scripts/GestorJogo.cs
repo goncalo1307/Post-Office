@@ -1,3 +1,5 @@
+// DECLARACAO DE IA: este ficheiro contem codigo escrito com o Claude (Anthropic).
+// Datas: 29/12/2026 e 01/01/2027.
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -34,6 +36,7 @@ public class GestorJogo : MonoBehaviour
 
     float tempoRonda;
     bool terminou;
+    public bool Terminou => terminou;
     int certas, erradas, desistencias;
     readonly string[] reclamacoes =
     {
